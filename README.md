@@ -1,4 +1,4 @@
-# Recipe Management System — Part B
+# Recipe Management System - Part B
 
 Extends the Part A recipe manager with LINQ search, a protein report and a
 saved-recipe feature. The Application menu, the JSON loader and the recipe
@@ -38,9 +38,9 @@ dotnet test
 dotnet run --project RecipeManagement.Application -- data/recipes.json
 ```
 
-The console menu opens with the loaded catalogue. Options 1–14 are the Part A
+The console menu opens with the loaded catalogue. Options 1-14 are the Part A
 features (catalogue, shopping list, cooking plan, instruction queue); options
-15–21 are the Part B features (title search, ingredient search, protein report,
+15-21 are the Part B features (title search, ingredient search, protein report,
 saved recipes). If the data file cannot be found, the application starts with an
 empty catalogue so the menu can still be demonstrated.
 
