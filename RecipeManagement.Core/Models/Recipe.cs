@@ -3,10 +3,6 @@ using System.Text.Json.Serialization;
 
 namespace RecipeManagement.Core;
 
-/// <summary>
-/// Supplied recipe model. The assignment uses Id, Title, Ingredients,
-/// Instructions and Nutrition.ProteinG.
-/// </summary>
 public sealed class Recipe
 {
     [JsonPropertyName("id")]

@@ -4,16 +4,8 @@ using Xunit;
 
 namespace RecipeManagement.Tests;
 
-/// <summary>
-/// Tests for the RecipeManager. The first three tests are the supplied
-/// demonstration tests; the rest cover each nominated collection, the required
-/// edge cases and a component interaction.
-/// </summary>
 public sealed class RecipeManagerTests
 {
-    // ------------------------------------------------------------------
-    // Supplied demonstration tests
-    // ------------------------------------------------------------------
 
     [Fact]
     public void Constructor_BuildsRecipeDictionary()
@@ -45,10 +37,6 @@ public sealed class RecipeManagerTests
         Assert.True(manager.RestoreLastRemovedRecipe());
         Assert.Equal(new[] { 20 }, manager.GetCookingPlan());
     }
-
-    // ------------------------------------------------------------------
-    // Dictionary<int, Recipe> — catalogue
-    // ------------------------------------------------------------------
 
     [Fact]
     public void AddRecipe_NewId_IsAdded()
@@ -95,10 +83,6 @@ public sealed class RecipeManagerTests
         Assert.False(manager.RemoveRecipe(999));
     }
 
-    // ------------------------------------------------------------------
-    // List<string> — shopping list
-    // ------------------------------------------------------------------
-
     [Fact]
     public void AddIngredients_CopiesStringsInOrder()
     {
@@ -132,10 +116,6 @@ public sealed class RecipeManagerTests
         Assert.Equal(0, manager.ShoppingItemCount);
         Assert.Empty(manager.GetShoppingList());
     }
-
-    // ------------------------------------------------------------------
-    // LinkedList<int> — cooking plan
-    // ------------------------------------------------------------------
 
     [Fact]
     public void AddRecipeToCookingPlan_AppendsInOrder()
@@ -179,10 +159,6 @@ public sealed class RecipeManagerTests
         Assert.Equal(10, manager.PeekLastRemovedRecipe());
     }
 
-    // ------------------------------------------------------------------
-    // Stack<int> — removed-recipe history (edge cases)
-    // ------------------------------------------------------------------
-
     [Fact]
     public void PeekLastRemovedRecipe_WhenStackEmpty_ReturnsNull()
     {
@@ -196,10 +172,6 @@ public sealed class RecipeManagerTests
         var manager = CreateManager();
         Assert.False(manager.RestoreLastRemovedRecipe());
     }
-
-    // ------------------------------------------------------------------
-    // Queue<string> — cooking instructions (edge cases)
-    // ------------------------------------------------------------------
 
     [Fact]
     public void CompleteNextInstruction_WhenQueueEmpty_ReturnsNull()
@@ -221,46 +193,34 @@ public sealed class RecipeManagerTests
     public void StartCooking_ReplacesPreviousQueue()
     {
         var manager = CreateManager();
-        manager.StartCooking(10);   // queues "First step", "Second step"
+        manager.StartCooking(10);
 
         Assert.True(manager.StartCooking(20));
         Assert.Equal(0, manager.PendingInstructionCount);
         Assert.Null(manager.PeekNextInstruction());
     }
 
-    // ------------------------------------------------------------------
-    // Component interaction
-    // ------------------------------------------------------------------
-
     [Fact]
     public void Recipe_FlowsThrough_Catalogue_Plan_And_Cooking()
     {
         var manager = CreateManager();
 
-        // Catalogue lookup.
         Recipe? found = manager.FindRecipe(10);
         Assert.NotNull(found);
 
-        // Shopping list built from the catalogue recipe.
         Assert.Equal(1, manager.AddIngredientsToShoppingList(10));
 
-        // Added to the plan, removed, then restored via the stack.
         Assert.True(manager.AddRecipeToCookingPlan(10));
         Assert.True(manager.RemoveRecipeFromCookingPlan(10));
         Assert.Empty(manager.GetCookingPlan());
         Assert.True(manager.RestoreLastRemovedRecipe());
         Assert.Equal(new[] { 10 }, manager.GetCookingPlan());
 
-        // Cooking session loads instructions FIFO.
         Assert.True(manager.StartCooking(10));
         Assert.Equal("First step", manager.CompleteNextInstruction());
         Assert.Equal("Second step", manager.CompleteNextInstruction());
         Assert.Null(manager.CompleteNextInstruction());
     }
-
-    // ------------------------------------------------------------------
-    // Part B: saved recipes (HashSet<int>)
-    // ------------------------------------------------------------------
 
     [Fact]
     public void SavedRecipes_CanBeAdded_Checked_Removed()
@@ -269,7 +229,7 @@ public sealed class RecipeManagerTests
 
         Assert.True(manager.AddSavedRecipe(10));
         Assert.True(manager.IsRecipeSaved(10));
-        Assert.False(manager.AddSavedRecipe(10));      // duplicates rejected
+        Assert.False(manager.AddSavedRecipe(10));
         Assert.Equal(new[] { 10 }, manager.GetSavedRecipes());
 
         Assert.True(manager.RemoveSavedRecipe(10));

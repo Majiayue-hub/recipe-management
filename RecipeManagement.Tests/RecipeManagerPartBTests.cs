@@ -7,15 +7,8 @@ using Xunit;
 
 namespace RecipeManagement.Tests;
 
-/// <summary>
-/// Part B tests: LINQ title search, LINQ ingredient search, the highest-protein
-/// report, the saved-recipe collection and an integrated Part B workflow.
-/// </summary>
 public sealed class RecipeManagerPartBTests
 {
-    // ------------------------------------------------------------------
-    // B1 - title search
-    // ------------------------------------------------------------------
 
     [Fact]
     public void SearchByTitle_PartialText_MatchesEveryRecipeContainingIt()
@@ -59,13 +52,8 @@ public sealed class RecipeManagerPartBTests
     {
         var manager = CreateManager();
 
-        // The specification allows a blank search to return all recipes.
         Assert.Equal(4, manager.SearchByTitle("   ").Count);
     }
-
-    // ------------------------------------------------------------------
-    // B2 - ingredient search
-    // ------------------------------------------------------------------
 
     [Fact]
     public void SearchByIngredient_MatchesIngredientStrings()
@@ -87,7 +75,6 @@ public sealed class RecipeManagerPartBTests
     [Fact]
     public void SearchByIngredient_RecipeWithSeveralMatchingIngredients_IsReturnedOnce()
     {
-        // Recipe 10 contains both "beef mince" and "beef stock".
         var manager = CreateManager();
 
         IReadOnlyList<Recipe> results = manager.SearchByIngredient("beef");
@@ -110,10 +97,6 @@ public sealed class RecipeManagerPartBTests
         Assert.Equal(4, manager.SearchByIngredient(string.Empty).Count);
     }
 
-    // ------------------------------------------------------------------
-    // B3 - highest-protein report
-    // ------------------------------------------------------------------
-
     [Fact]
     public void GetHighestProteinRecipes_ReturnsRequestedNumberInDescendingOrder()
     {
@@ -131,8 +114,6 @@ public sealed class RecipeManagerPartBTests
     {
         var manager = CreateManager();
 
-        // Only recipes 10 and 20 carry a protein value; 30 has no nutrition
-        // object at all and 40 has one with an empty protein field.
         IReadOnlyList<Recipe> report = manager.GetHighestProteinRecipes(10);
 
         Assert.Equal(2, report.Count);
@@ -155,10 +136,6 @@ public sealed class RecipeManagerPartBTests
         var manager = CreateManager();
         Assert.Empty(manager.GetHighestProteinRecipes(count));
     }
-
-    // ------------------------------------------------------------------
-    // B4 - saved recipe collection (add / duplicate / remove / check)
-    // ------------------------------------------------------------------
 
     [Fact]
     public void SavedRecipes_RejectUnknownRecipeId()
@@ -183,38 +160,30 @@ public sealed class RecipeManagerPartBTests
         var manager = CreateManager();
         manager.AddSavedRecipe(20);
         manager.AddSavedRecipe(10);
-        manager.AddSavedRecipe(20);   // duplicate, ignored
+        manager.AddSavedRecipe(20);
 
         Assert.Equal(new[] { 10, 20 }, manager.GetSavedRecipes());
         Assert.Equal(2, manager.GetSavedRecipes().Count);
     }
-
-    // ------------------------------------------------------------------
-    // B5 - integrated Part B workflow
-    // ------------------------------------------------------------------
 
     [Fact]
     public void PartBFeatures_WorkTogetherWithThePartACatalogue()
     {
         var manager = CreateManager();
 
-        // Search the catalogue.
         IReadOnlyList<Recipe> matches = manager.SearchByTitle("beef");
         Assert.Equal(2, matches.Count);
 
-        // Run the report on the same catalogue.
         IReadOnlyList<Recipe> top = manager.GetHighestProteinRecipes(1);
         Assert.Single(top);
         Assert.Equal(10, top[0].Id);
 
-        // Save the best match, confirm it, then remove it again.
         Assert.True(manager.AddSavedRecipe(top[0].Id));
         Assert.True(manager.IsRecipeSaved(10));
         Assert.Single(manager.GetSavedRecipes());
         Assert.True(manager.RemoveSavedRecipe(10));
         Assert.False(manager.IsRecipeSaved(10));
 
-        // The Part A behaviour still works on the same instance.
         Assert.Equal(4, manager.AddIngredientsToShoppingList(10));
         Assert.Equal(4, manager.ShoppingItemCount);
         Assert.True(manager.AddRecipeToCookingPlan(10));

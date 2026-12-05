@@ -4,23 +4,14 @@ using System.Linq;
 
 namespace RecipeManagement.Core;
 
-/// <summary>
-/// Implements the recipe catalogue using the five nominated Part A collections:
-/// Dictionary&lt;int, Recipe&gt;, List&lt;string&gt;, LinkedList&lt;int&gt;,
-/// Stack&lt;int&gt; and Queue&lt;string&gt;. Part B adds a HashSet&lt;int&gt;
-/// for the saved/favourite recipes.
-/// </summary>
 public sealed class RecipeManager : IRecipeManager
 {
-    // Part A collections
     private readonly Dictionary<int, Recipe> _recipes = new();
     private readonly List<string> _shoppingList = new();
     private readonly LinkedList<int> _cookingPlan = new();
     private readonly Stack<int> _removedRecipes = new();
     private readonly Queue<string> _instructions = new();
 
-    // Part B collection: saved/favourite recipe IDs.
-    // HashSet gives O(1) add / remove / membership and rejects duplicates automatically.
     private readonly HashSet<int> _savedRecipes = new();
 
     public RecipeManager(IEnumerable<Recipe> recipes)
@@ -37,14 +28,9 @@ public sealed class RecipeManager : IRecipeManager
                 continue;
             }
 
-            // Last occurrence wins if the supplied data contains a repeated ID.
             _recipes[recipe.Id] = recipe;
         }
     }
-
-    // ------------------------------------------------------------------
-    // Catalogue (Dictionary<int, Recipe>)
-    // ------------------------------------------------------------------
 
     public int RecipeCount => _recipes.Count;
 
@@ -55,7 +41,6 @@ public sealed class RecipeManager : IRecipeManager
             return false;
         }
 
-        // Reject duplicate recipe IDs.
         if (_recipes.ContainsKey(recipe.Id))
         {
             return false;
@@ -74,10 +59,6 @@ public sealed class RecipeManager : IRecipeManager
     {
         return _recipes.Remove(recipeId);
     }
-
-    // ------------------------------------------------------------------
-    // Shopping list (List<string>)
-    // ------------------------------------------------------------------
 
     public int ShoppingItemCount => _shoppingList.Count;
 
@@ -109,17 +90,12 @@ public sealed class RecipeManager : IRecipeManager
         _shoppingList.Clear();
     }
 
-    // ------------------------------------------------------------------
-    // Cooking plan (LinkedList<int>) + removed-history (Stack<int>)
-    // ------------------------------------------------------------------
-
     public int CookingPlanCount => _cookingPlan.Count;
 
     public int RemovedRecipeCount => _removedRecipes.Count;
 
     public bool AddRecipeToCookingPlan(int recipeId)
     {
-        // Recipe must exist in the catalogue and may appear only once in the plan.
         if (!_recipes.ContainsKey(recipeId))
         {
             return false;
@@ -156,7 +132,6 @@ public sealed class RecipeManager : IRecipeManager
 
         int recipeId = _removedRecipes.Pop();
 
-        // Do not restore a recipe that is already in the plan.
         if (!_cookingPlan.Contains(recipeId))
         {
             _cookingPlan.AddLast(recipeId);
@@ -175,10 +150,6 @@ public sealed class RecipeManager : IRecipeManager
         return _cookingPlan.ToList();
     }
 
-    // ------------------------------------------------------------------
-    // Active cooking instructions (Queue<string>)
-    // ------------------------------------------------------------------
-
     public int PendingInstructionCount => _instructions.Count;
 
     public bool StartCooking(int recipeId)
@@ -189,7 +160,6 @@ public sealed class RecipeManager : IRecipeManager
             return false;
         }
 
-        // A new session replaces whatever was previously queued.
         _instructions.Clear();
         foreach (string step in recipe.Instructions)
         {
@@ -209,13 +179,8 @@ public sealed class RecipeManager : IRecipeManager
         return _instructions.Count == 0 ? null : _instructions.Dequeue();
     }
 
-    // ------------------------------------------------------------------
-    // Part B: searches, protein report and saved recipes (HashSet<int>)
-    // ------------------------------------------------------------------
-
     public IReadOnlyList<Recipe> SearchByTitle(string searchText)
     {
-        // A blank search returns the whole catalogue, as the specification permits.
         if (string.IsNullOrWhiteSpace(searchText))
         {
             return _recipes.Values.ToList();

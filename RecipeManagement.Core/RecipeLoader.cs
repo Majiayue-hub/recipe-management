@@ -5,9 +5,6 @@ using System.Text.Json;
 
 namespace RecipeManagement.Core;
 
-/// <summary>
-/// Supplied JSON loader. Students do not implement this class.
-/// </summary>
 public static class RecipeLoader
 {
     private static readonly JsonSerializerOptions JsonOptions = new()

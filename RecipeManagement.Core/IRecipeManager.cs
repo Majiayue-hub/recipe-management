@@ -2,9 +2,6 @@ using System.Collections.Generic;
 
 namespace RecipeManagement.Core;
 
-/// <summary>
-/// Supplied public API. Students implement RecipeManager.
-/// </summary>
 public interface IRecipeManager
 {
     int RecipeCount { get; }
@@ -31,7 +28,6 @@ public interface IRecipeManager
     string? PeekNextInstruction();
     string? CompleteNextInstruction();
 
-    // Part B
     IReadOnlyList<Recipe> SearchByTitle(string searchText);
     IReadOnlyList<Recipe> SearchByIngredient(string searchText);
     IReadOnlyList<Recipe> GetHighestProteinRecipes(int count);

@@ -153,8 +153,6 @@ public static class Program
         }
     }
 
-    // Looks for data/recipes.json beside the exe, in the current folder,
-    // or in a parent folder (so IDE runs still find the file).
     private static string ResolveRecipePath(string relativePath)
     {
         string[] candidates =
