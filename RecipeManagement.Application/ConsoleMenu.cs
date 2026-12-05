@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using RecipeManagement.Core;
 
 namespace RecipeManagement.Application;
@@ -8,7 +9,16 @@ public static class ConsoleMenu
 {
     public static void PrintMenu(IRecipeManager manager)
     {
-        Console.Clear();
+        try
+        {
+            Console.Clear();
+        }
+        catch (IOException)
+        {
+            // Output is redirected (for example when the app is scripted or
+            // piped into a file), so there is no screen to clear.
+        }
+
         Console.WriteLine("RECIPE MANAGEMENT SYSTEM");
         Console.WriteLine($"Recipes: {manager.RecipeCount} | " +
             $"Shopping items: {manager.ShoppingItemCount} | " +
