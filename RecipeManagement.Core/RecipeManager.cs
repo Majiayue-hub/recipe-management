@@ -215,9 +215,10 @@ public sealed class RecipeManager : IRecipeManager
 
     public IReadOnlyList<Recipe> SearchByTitle(string searchText)
     {
+        // A blank search returns the whole catalogue, as the specification permits.
         if (string.IsNullOrWhiteSpace(searchText))
         {
-            return Array.Empty<Recipe>();
+            return _recipes.Values.ToList();
         }
 
         return _recipes.Values
@@ -229,7 +230,7 @@ public sealed class RecipeManager : IRecipeManager
     {
         if (string.IsNullOrWhiteSpace(searchText))
         {
-            return Array.Empty<Recipe>();
+            return _recipes.Values.ToList();
         }
 
         return _recipes.Values
