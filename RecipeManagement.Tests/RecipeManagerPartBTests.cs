@@ -231,6 +231,62 @@ public sealed class RecipeManagerPartBTests
         }
     }
 
+    [Fact]
+    public void SearchByIngredient_RecipeWithNoIngredients_IsSkippedWithoutThrowing()
+    {
+        var manager = new RecipeManager(new[]
+        {
+            new Recipe
+            {
+                Id = 1,
+                Title = "Toast",
+                Ingredients = new(),
+                Instructions = new() { "Toast the bread" }
+            },
+            new Recipe
+            {
+                Id = 2,
+                Title = "Tomato Salad",
+                Ingredients = new() { "2 tomatoes" },
+                Instructions = new() { "Chop the tomatoes" }
+            }
+        });
+
+        IReadOnlyList<Recipe> results = manager.SearchByIngredient("tomato");
+
+        Assert.Single(results);
+        Assert.Equal(2, results[0].Id);
+        Assert.Empty(manager.SearchByIngredient("bread"));
+    }
+
+    [Fact]
+    public void GetHighestProteinRecipes_EqualProteinValues_KeepBothAndHonourTheCount()
+    {
+        var manager = new RecipeManager(new[]
+        {
+            new Recipe
+            {
+                Id = 1,
+                Title = "Tuna Salad",
+                Nutrition = new NutritionInfo { ProteinG = 30.0 }
+            },
+            new Recipe
+            {
+                Id = 2,
+                Title = "Turkey Wrap",
+                Nutrition = new NutritionInfo { ProteinG = 30.0 }
+            }
+        });
+
+        IReadOnlyList<Recipe> both = manager.GetHighestProteinRecipes(2);
+        Assert.Equal(2, both.Count);
+        Assert.All(both, r => Assert.Equal(30.0, r.Nutrition?.ProteinG));
+
+        IReadOnlyList<Recipe> one = manager.GetHighestProteinRecipes(1);
+        Assert.Single(one);
+        Assert.Equal(30.0, one[0].Nutrition?.ProteinG);
+    }
+
     private static RecipeManager CreateManager()
     {
         return new RecipeManager(new[]
